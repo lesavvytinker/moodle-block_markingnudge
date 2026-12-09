@@ -151,8 +151,17 @@ class block_markingnudge extends block_base {
         $items = [];
         foreach (['tomark', 'feedback', 'notreleased', 'torecord', 'toconfirm', 'ready'] as $key) {
             if (!empty($totals->$key)) {
-                $items[] = ['count' => $totals->$key, 'label' => get_string('count_' . $key, 'block_markingnudge'),
-                    'key' => $key];
+                $item = ['count' => $totals->$key, 'label' => get_string('count_' . $key, 'block_markingnudge'),
+                    'key' => $key, 'itemurl' => null];
+                // In a course, units ready to sign off go straight to Evidence Reporter's Sign off units page.
+                if (
+                    $key === 'ready' && $scope === 'course' && class_exists('\report_evidencereporter\local\signoff')
+                        && \report_evidencereporter\local\signoff::can_sign_off(context_course::instance($id))
+                ) {
+                    $item['itemurl'] = (new moodle_url('/report/evidencereporter/signoff.php', ['courseid' => $id]))
+                        ->out(false);
+                }
+                $items[] = $item;
             }
         }
         $overdue = [];

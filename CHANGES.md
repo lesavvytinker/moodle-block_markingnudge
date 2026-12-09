@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-12-28)
+- On a course page, **ready to sign off** links straight to Evidence Reporter's **Sign off units** page (Evidence
+  Reporter 0.47.0 or later; with earlier versions it stays plain text).
+
 ## 0.3.0 (2026-11-28)
 - **On course and category pages too.** On a course page it counts that course and links to its marking grid; on a
   course category page it counts the assessor's courses in that category and its sub-categories and links to them.
