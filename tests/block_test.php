@@ -156,4 +156,44 @@ final class block_test extends \advanced_testcase {
         $this->assertNull(\block_markingnudge::get_totals('course', (int) $courses[0]->id));
         $this->assertNull(\block_markingnudge::get_totals('category', (int) $parent->id));
     }
+
+    /**
+     * Checklists marked by observation: a learner started but not finished counts as an observation to finish; on
+     * the course page, each checklist shows its progress, buttons to observe, and the assessor's unfinished sessions.
+     */
+    public function test_checklists(): void {
+        global $DB;
+        if (!\report_evidencereporter\local\checklist_items::is_installed()) {
+            $this->markTestSkipped('The Checklist activity (mod_checklist) is not installed.');
+        }
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course();
+        $teacher = $gen->create_and_enrol($course, 'editingteacher');
+        $learner = $gen->create_and_enrol($course, 'student');
+        $gen->create_and_enrol($course, 'student');
+        $checklist = $gen->create_module('checklist', ['course' => $course->id, 'name' => 'Observation: crisis response',
+            'teacheredit' => 1]);
+        $items = [];
+        foreach (['Recognises signs', 'Seeks advice'] as $i => $text) {
+            $items[] = (int) $DB->insert_record('checklist_item', ['checklist' => $checklist->id, 'userid' => 0,
+                'displaytext' => $text, 'position' => $i + 1, 'itemoptional' => 0]);
+        }
+        $this->setUser($teacher);
+        $cm = get_fast_modinfo($course)->get_cm($checklist->cmid);
+        $observations = '\report_evidencereporter\local\observations';
+        $session = $observations::get_session($observations::create_session($cm, 0, (int) $learner->id, time(), '', 0));
+        $observations::set_mark($session, (int) $learner->id, $items[0], 1);
+
+        $totals = \block_markingnudge::get_totals('course', (int) $course->id);
+        $this->assertSame(1, $totals->observe);
+        $data = \block_markingnudge::export($totals, 'course', (int) $course->id);
+        $this->assertContains('observe', array_column($data['items'], 'key'));
+
+        $data = \block_markingnudge::export_checklists((int) $course->id);
+        $this->assertTrue($data['haschecklists']);
+        $this->assertSame('Observation: crisis response: 0 of 2 learners complete', $data['checklists'][0]['progress']);
+        $this->assertCount(1, $data['checklists'][0]['open']);
+        $this->assertStringContainsString('start=group', $data['checklists'][0]['groupurl']);
+    }
 }

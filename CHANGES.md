@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+- **Observations to finish.** A new count of learners started on a checklist by observation but not finished, with
+  amber and red badges for those not observed for a while (the same thresholds as marking).
+- **On a course page, each checklist** that can be marked by observation shows its progress ("6 of 15 learners
+  complete") with **Observe group** and **Observe a learner** buttons, and **Continue session** for any session you
+  started and haven't finished.
+- Needs Evidence Reporter 0.72.0.
+
 ## 0.3.1 (2026-12-28)
 - On a course page, **ready to sign off** links straight to Evidence Reporter's **Sign off units** page (Evidence
   Reporter 0.47.0 or later; with earlier versions it stays plain text).

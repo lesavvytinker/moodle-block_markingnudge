@@ -86,7 +86,11 @@ class block_markingnudge extends block_base {
         if ($totals === null) {
             return $this->content;
         }
-        $this->content->text = $OUTPUT->render_from_template('block_markingnudge/totals', self::export($totals, $scope, $id));
+        $data = self::export($totals, $scope, $id);
+        if ($scope === 'course') {
+            $data += self::export_checklists($id);
+        }
+        $this->content->text = $OUTPUT->render_from_template('block_markingnudge/totals', $data);
         return $this->content;
     }
 
@@ -149,7 +153,7 @@ class block_markingnudge extends block_base {
     public static function export(stdClass $totals, string $scope = 'my', int $id = 0): array {
         [$amber, $red] = \report_evidencereporter\local\marking::get_thresholds();
         $items = [];
-        foreach (['tomark', 'feedback', 'notreleased', 'torecord', 'toconfirm', 'ready'] as $key) {
+        foreach (['tomark', 'feedback', 'notreleased', 'torecord', 'toconfirm', 'ready', 'observe'] as $key) {
             if (!empty($totals->$key)) {
                 $item = ['count' => $totals->$key, 'label' => get_string('count_' . $key, 'block_markingnudge'),
                     'key' => $key, 'itemurl' => null];
@@ -173,6 +177,15 @@ class block_markingnudge extends block_base {
             $overdue[] = ['count' => $totals->amber, 'level' => 'amber',
                 'label' => get_string('count_waiting', 'block_markingnudge', $amber)];
         }
+        // Checklists started by observation but not finished, not observed for a while.
+        if (!empty($totals->observered)) {
+            $overdue[] = ['count' => $totals->observered, 'level' => 'red',
+                'label' => get_string('count_notobserved', 'block_markingnudge', $red)];
+        }
+        if (!empty($totals->observeamber)) {
+            $overdue[] = ['count' => $totals->observeamber, 'level' => 'amber',
+                'label' => get_string('count_notobserved', 'block_markingnudge', $amber)];
+        }
         return [
             'items' => $items,
             'hasitems' => (bool) $items,
@@ -181,5 +194,27 @@ class block_markingnudge extends block_base {
             'url' => (new moodle_url('/report/evidencereporter/marking.php', $scope === 'course' ? ['courseid' => $id]
                 : ($scope === 'category' ? ['categoryid' => $id] : [])))->out(false),
         ];
+    }
+
+    /**
+     * On a course page: each checklist the assessor can observe on, its progress, buttons to start observing, and their
+     * unfinished sessions (Evidence Reporter 0.72.0 or later; nothing with earlier versions).
+     *
+     * @param int $courseid
+     * @return array checklists, haschecklists
+     */
+    public static function export_checklists(int $courseid): array {
+        if (
+            !class_exists('\report_evidencereporter\local\observations')
+                || !method_exists('\report_evidencereporter\local\observations', 'course_summary')
+        ) {
+            return ['checklists' => [], 'haschecklists' => false];
+        }
+        $checklists = \report_evidencereporter\local\observations::course_summary($courseid);
+        foreach ($checklists as $i => $checklist) {
+            $checklists[$i]['progress'] = get_string('checklistprogress', 'block_markingnudge', (object) [
+                'name' => $checklist['name'], 'complete' => $checklist['complete'], 'total' => $checklist['total']]);
+        }
+        return ['checklists' => $checklists, 'haschecklists' => (bool) $checklists];
     }
 }

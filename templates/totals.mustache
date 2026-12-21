@@ -25,7 +25,9 @@
         "items": [{"count": 5, "label": "to mark", "key": "tomark", "itemurl": null}, {"count": 2, "label": "ready to sign off", "key": "ready", "itemurl": "https://example.com/report/evidencereporter/signoff.php?courseid=2"}],
         "hasoverdue": true,
         "overdue": [{"count": 1, "level": "red", "label": "waiting 14+ days"}, {"count": 1, "level": "amber", "label": "waiting 7+ days"}],
-        "url": "https://example.com/report/evidencereporter/marking.php"
+        "url": "https://example.com/report/evidencereporter/marking.php",
+        "haschecklists": true,
+        "checklists": [{"name": "Observation: crisis response", "progress": "Observation: crisis response: 6 of 15 learners complete", "complete": 6, "total": 15, "groupurl": "https://example.com/report/evidencereporter/observe.php?cmid=5&start=group", "learnerurl": "https://example.com/report/evidencereporter/observe.php?cmid=5&start=learner", "hasopen": true, "open": [{"date": "22/12/26", "who": "Group A", "url": "https://example.com/report/evidencereporter/observe.php?session=4"}]}]
     }
 }}
 <div class="block-markingnudge">
@@ -45,4 +47,19 @@
     <p class="text-muted mb-2">{{#str}} caughtup, block_markingnudge {{/str}}</p>
     {{/hasitems}}
     <a href="{{url}}" class="btn btn-primary btn-sm">{{#str}} gotomarking, block_markingnudge {{/str}}</a>
+    {{#haschecklists}}
+    <div class="bmn-checklists mt-3">
+        <p class="fw-bold mb-1">{{#str}} observations, block_markingnudge {{/str}}</p>
+        {{#checklists}}
+        <div class="bmn-checklist mb-2">
+            <div class="small mb-1">{{progress}}</div>
+            {{#open}}
+            <a href="{{url}}" class="btn btn-warning btn-sm mb-1 d-block text-start">{{#str}} continuesession, block_markingnudge, {"date": {{#quote}}{{date}}{{/quote}}, "who": {{#quote}}{{who}}{{/quote}}} {{/str}}</a>
+            {{/open}}
+            <a href="{{groupurl}}" class="btn btn-secondary btn-sm mb-1">{{#str}} observegroup, block_markingnudge {{/str}}</a>
+            <a href="{{learnerurl}}" class="btn btn-secondary btn-sm mb-1">{{#str}} observelearner, block_markingnudge {{/str}}</a>
+        </div>
+        {{/checklists}}
+    </div>
+    {{/haschecklists}}
 </div>

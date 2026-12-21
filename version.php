@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_markingnudge';
-$plugin->version   = 2026122800;
+$plugin->version   = 2026122900;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 502];
 $plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.3.1';
+$plugin->release   = '0.4.0';
 $plugin->dependencies = [
-    'report_evidencereporter' => 2026121500, // Evidence Reporter 0.35.0: totals for a category.
+    'report_evidencereporter' => 2027012200, // Evidence Reporter 0.72.0: observation sessions.
 ];
